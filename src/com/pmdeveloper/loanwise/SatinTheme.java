@@ -1,0 +1,76 @@
+package com.pmdeveloper.loanwise;
+import android.content.Context;
+import android.graphics.Color;
+import android.graphics.drawable.*;
+import android.view.Gravity;
+import android.widget.*;
+
+public final class SatinTheme {
+    public final boolean dark;
+    public final int surfaceBg, frostedCard, pillBg, rimColor, ink, muted;
+    public final int accentStart, accentEnd, accentLip, neutralStart, neutralEnd, neutralLip;
+    public final int orb1, orb2, orb3;
+
+    public SatinTheme(boolean dark) {
+        this.dark = dark;
+        this.accentStart = 0xFF9F1239;
+        this.accentEnd = 0xFF881337;
+        this.accentLip = 0xFF5F0B24;
+        this.orb1 = 0x45E11D48;
+        this.orb2 = 0x38FB7185;
+        this.orb3 = 0x30F43F5E;
+        if (dark) {
+            surfaceBg = 0xFF160D11; frostedCard = 0xDC24151C; pillBg = 0xCC301B25;
+            rimColor = 0x33FDA4AF; ink = 0xFFF7F7FA; muted = 0xFFB0B3C2;
+            neutralStart = 0xFF301B25; neutralEnd = 0xFF211219; neutralLip = 0xFF10080C;
+        } else {
+            surfaceBg = 0xFFFCF6F8; frostedCard = 0xE5FFFFFF; pillBg = 0xEDFFFFFF;
+            rimColor = 0xFFFFFFFF; ink = 0xFF1A1B22; muted = 0xFF646674;
+            neutralStart = 0xFFFFFFFF; neutralEnd = 0xFFF9E8EE; neutralLip = 0xFFE6C5D0;
+        }
+    }
+    public static int dp(Context ctx, float dp) { return Math.round(dp * ctx.getResources().getDisplayMetrics().density); }
+    public Drawable cardDrawable(Context ctx, float rDp) {
+        GradientDrawable d = new GradientDrawable();
+        d.setShape(GradientDrawable.RECTANGLE); d.setCornerRadius(dp(ctx, rDp));
+        d.setColor(frostedCard); d.setStroke(dp(ctx, 1f), rimColor);
+        return d;
+    }
+    public Drawable satinSlabDrawable(Context ctx, boolean primary, float rDp) {
+        int r = dp(ctx, rDp); int lipPx = dp(ctx, 2f);
+        GradientDrawable lip = new GradientDrawable();
+        lip.setShape(GradientDrawable.RECTANGLE); lip.setCornerRadius(r); lip.setColor(primary ? accentLip : neutralLip);
+        GradientDrawable face = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{primary ? accentStart : neutralStart, primary ? accentEnd : neutralEnd});
+        face.setShape(GradientDrawable.RECTANGLE); face.setCornerRadius(r);
+        face.setStroke(dp(ctx, 0.75f), primary ? 0x44FFFFFF : (dark ? 0x26FFFFFF : 0xCCFFFFFF));
+        LayerDrawable ld = new LayerDrawable(new Drawable[]{lip, face});
+        ld.setLayerInset(1, 0, 0, 0, lipPx);
+        return ld;
+    }
+    public Drawable pillDrawable(Context ctx, boolean active) {
+        if (active) return satinSlabDrawable(ctx, true, 20f);
+        GradientDrawable d = new GradientDrawable();
+        d.setShape(GradientDrawable.RECTANGLE); d.setCornerRadius(dp(ctx, 20f));
+        d.setColor(pillBg); d.setStroke(dp(ctx, 0.75f), rimColor);
+        return d;
+    }
+    public LinearLayout buildSatinButton(Context ctx, int iconRes, String label, boolean primary) {
+        LinearLayout btn = new LinearLayout(ctx);
+        btn.setOrientation(LinearLayout.HORIZONTAL); btn.setGravity(Gravity.CENTER);
+        btn.setBackground(satinSlabDrawable(ctx, primary, 14f));
+        int h = dp(ctx, 10f), v = dp(ctx, 9f);
+        btn.setPadding(h, v, h, v + dp(ctx, 1.5f)); btn.setMinimumHeight(dp(ctx, 48f));
+        btn.setClickable(true); btn.setFocusable(true);
+        int fg = primary ? Color.WHITE : ink;
+        if (iconRes != 0) {
+            ImageView iv = new ImageView(ctx); iv.setImageResource(iconRes); iv.setColorFilter(fg);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(ctx, 17f), dp(ctx, 17f));
+            lp.rightMargin = dp(ctx, 6f); btn.addView(iv, lp);
+        }
+        TextView tv = new TextView(ctx); tv.setText(label); tv.setTextColor(fg); tv.setTextSize(13f); tv.setMaxLines(1);
+        tv.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        btn.addView(tv);
+        return btn;
+    }
+}
